@@ -1,0 +1,15 @@
+import { IsEmail, IsNotEmpty, MinLength } from 'class-validator';
+
+export class CreateStudentDto {
+  @IsNotEmpty()
+  name: string;
+
+  @IsEmail()
+  email: string;
+
+  @MinLength(6)
+  password: string;
+
+  @IsNotEmpty()
+  enrollment: string;
+}

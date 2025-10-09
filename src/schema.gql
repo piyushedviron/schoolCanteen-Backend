@@ -1,0 +1,91 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type MenuItem {
+  name: String!
+  description: String
+  price: Float!
+  imageUrl: String
+  isVegetarian: Boolean
+  categoryIdStr: ID!
+}
+
+type MenuItemType {
+  id: ID!
+  name: String!
+  description: String
+  price: Float!
+  imageUrl: String
+  isVegetarian: Boolean
+  categoryId: ID!
+}
+
+type MenuType {
+  id: ID!
+  canteenId: ID!
+  trusteeId: ID!
+  schoolIds: [ID!]!
+  items: [MenuItemType!]!
+}
+
+type Student {
+  _id: ID!
+  trusteeId: ID!
+  schoolId: ID!
+  name: String!
+  email: String!
+  balance: Float
+  enrollment: String!
+}
+
+type LoginResponse {
+  access_token: String!
+  student: Student!
+}
+
+type Query {
+  sayHello: String!
+  menuByCanteen(canteenId: ID!): MenuType!
+}
+
+type Mutation {
+  createMenu(input: CreateMenuInput!): MenuType!
+  updateMenu(input: UpdateMenuInput!): MenuType!
+  deleteMenu(id: ID!): MenuType!
+  addSchool(menuId: ID!, schoolId: ID!): MenuType!
+  removeSchool(menuId: ID!, schoolId: ID!): MenuType!
+  addItem(menuId: ID!, item: MenuItemInput!): MenuType!
+  updateItem(menuId: ID!, itemId: ID!, item: MenuItemInput!): MenuType!
+  removeItem(menuId: ID!, itemId: ID!): MenuType!
+  studentLogin(loginData: LoginStudentInput!): LoginResponse!
+}
+
+input CreateMenuInput {
+  canteenId: ID!
+  trusteeId: ID!
+  schoolIds: [ID!]!
+  items: [MenuItemInput!]! = []
+}
+
+input MenuItemInput {
+  name: String!
+  description: String
+  price: Float!
+  imageUrl: String
+  isVegetarian: Boolean
+  categoryId: ID!
+}
+
+input UpdateMenuInput {
+  canteenId: ID
+  trusteeId: ID
+  schoolIds: [ID!]
+  items: [MenuItemInput!] = []
+  id: ID!
+}
+
+input LoginStudentInput {
+  email: String!
+  password: String!
+}
