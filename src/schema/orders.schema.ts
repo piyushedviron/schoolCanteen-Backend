@@ -29,9 +29,8 @@ export class Order extends Document {
 
     @Prop({
         type: Types.ObjectId,
-        ref: "School"
     })
-    school_ids: [Types.ObjectId];
+    school_id: Types.ObjectId;
 
     @Prop({
         type:Object,
@@ -41,31 +40,31 @@ export class Order extends Document {
 
     @Prop({
         type: Types.ObjectId,
-        ref: "Student",
         required: true
     })
     student_id: Types.ObjectId;
 
     @Prop({
         type: Types.ObjectId,
-        ref: "Trustee",
         required: true
     })
     trustee_id: Types.ObjectId;
 
-    @Prop({
-        type: Types.ObjectId,
-        ref: "Vendor",
-        required: true
-    })
-    vendor_id: Types.ObjectId;
+    // @Prop({
+    //     type: Types.ObjectId,
+    //     required: true
+    // })
+    // vendor_id: Types.ObjectId;
 
     @Prop({
         type: Types.ObjectId,
-        ref: "Collect",
-        required: true
+        
     })
     collect_id: Types.ObjectId;
+
+    createdAt?: Date;
+
+    updatedAt?: Date;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);
