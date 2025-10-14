@@ -29,6 +29,30 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type Item {
+  id: ID!
+  name: String!
+  price: Float!
+  isAvailable: Boolean!
+  quantity: Int
+  description: String
+  imageUrl: String
+  isVegetarian: Boolean
+}
+
+type MenuCategory {
+  name: String!
+  items: [Item!]!
+}
+
+type Menu {
+  id: ID!
+  canteenId: ID!
+  trusteeId: ID!
+  schoolIds: [ID!]!
+  categories: [MenuCategory!]!
+}
+
 type Address {
   city: String!
   state: String!
@@ -50,10 +74,27 @@ type Bank_Details {
   beneficary_bank_and_address: String
 }
 
+type Student {
+  _id: ID!
+  trusteeId: ID!
+  schoolId: ID!
+  name: String!
+  email: String!
+  balance: Float
+  enrollment: String!
+}
+
+type LoginResponse {
+  access_token: String!
+  student: Student!
+}
+
 type Query {
+  sayHello: String!
   orderDetails(id: String!): Order!
   ordersByStudent(filters: Filters!): [Order!]!
   orderForCanteen(filters: Filters!): Order!
+  menuByCanteen(canteenId: ID!): [Menu!]!
 }
 
 input Filters {
@@ -66,4 +107,60 @@ input Filters {
 
 type Mutation {
   updateOrderStatus(id: String!, status: String!): Order!
+  createMenu(input: CreateMenuInput!): Menu!
+  updateMenu(input: UpdateMenuInput!): Menu!
+  deleteMenu(id: ID!): Menu!
+  addCategory(menuId: ID!, category: MenuCategoryInput!): Menu!
+  addItemToCategory(menuId: ID!, categoryName: String!, item: MenuItemInput!): Menu!
+  removeItemFromCategory(menuId: ID!, categoryName: String!, itemName: String!): Menu!
+  removeItemFromCategoryById(menuId: ID!, categoryName: String!, itemId: ID!): Menu!
+  removeSchoolFromMenu(menuId: ID!, schoolId: ID!): Menu!
+  updateItemQuantity(menuId: ID!, categoryName: String!, itemId: ID!, newQuantity: Int!): Menu!
+  updateItemInCategory(menuId: ID!, categoryName: String!, itemId: ID!, updateData: UpdateMenuItemInput!): Menu!
+  studentLogin(loginData: LoginStudentInput!): LoginResponse!
+}
+
+input CreateMenuInput {
+  canteenId: ID!
+  trusteeId: ID!
+  schoolIds: [ID!]!
+  categories: [MenuCategoryInput!]!
+}
+
+input MenuCategoryInput {
+  name: String!
+  items: [MenuItemInput!]!
+}
+
+input MenuItemInput {
+  name: String!
+  price: Float!
+  isAvailable: Boolean! = true
+  quantity: Int
+  description: String
+  imageUrl: String
+  isVegetarian: Boolean
+}
+
+input UpdateMenuInput {
+  canteenId: ID
+  trusteeId: ID
+  schoolIds: [ID!]
+  categories: [MenuCategoryInput!]
+  id: ID!
+}
+
+input UpdateMenuItemInput {
+  name: String
+  price: Float
+  isAvailable: Boolean = true
+  quantity: Int
+  description: String
+  imageUrl: String
+  isVegetarian: Boolean
+}
+
+input LoginStudentInput {
+  email: String!
+  password: String!
 }

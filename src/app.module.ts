@@ -5,20 +5,21 @@ import { OrderModule } from './order/order.module';
 import { MenuModule } from './menu/menu.module';
 import { CanteenModule } from './canteen/canteen.module';
 import { StudentModule } from './student/student.module';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'path';
-import { ConfigModule } from '@nestjs/config';
+import { AppResolver } from './app.resolver';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    MongooseModule.forRoot(process.env.MONGO_URI!),
+    MongooseModule.forRoot(process.env.MONGODB_URL!),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), '/src/schema.gql'),
-      playground: process.env.NODE_ENV === 'dev',
+      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+      playground: true,
     }),
     OrderModule,
     MenuModule,
@@ -26,6 +27,6 @@ import { ConfigModule } from '@nestjs/config';
     StudentModule
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, AppResolver],
 })
 export class AppModule { }

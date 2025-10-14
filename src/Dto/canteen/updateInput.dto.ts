@@ -1,6 +1,5 @@
-import { InputType, PartialType } from "@nestjs/graphql";
-import { CanteenInput } from "./canteenInput.dto";
-
+import { InputType, PartialType } from '@nestjs/graphql';
+import { CanteenInput } from './canteenInput.dto';
 
 @InputType()
-export class UpdateInput extends PartialType(CanteenInput) { }
+export class UpdateInput extends PartialType(CanteenInput) {}

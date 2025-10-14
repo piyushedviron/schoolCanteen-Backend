@@ -1,25 +1,52 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Document } from 'mongoose';
+import { ObjectType, Field, ID } from '@nestjs/graphql';
+import * as bcrypt from 'bcrypt';
 
 @Schema({ timestamps: true })
+@ObjectType()
 export class Student extends Document {
-  @Prop({ type: Types.ObjectId, ref: 'Trustee', required: true })
-  trusteeId: Types.ObjectId;
+  @Field(() => ID)
+  declare _id: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'School', required: true })
-  schoolId: Types.ObjectId;
+  @Prop({ type: String, required: true })
+  @Field(() => ID)
+  declare trusteeId: string;
+
+  @Prop({ type: String, required: true })
+  @Field(() => ID)
+  declare schoolId: string;
 
   @Prop({ required: true })
-  name: string;
+  @Field()
+  declare name: string;
 
   @Prop({ required: true, unique: true })
-  email: string;
+  @Field()
+  declare email: string;
 
   @Prop({ required: true })
-  password: string;
+  declare password: string;
 
   @Prop({ default: 0 })
-  balance: number;
+  @Field({ nullable: true })
+  declare balance?: number;
+
+  @Prop({ required: true })
+  @Field()
+  declare enrollment: string;
 }
 
 export const StudentSchema = SchemaFactory.createForClass(Student);
+
+StudentSchema.pre<Student>('save', async function (next) {
+  if (!this.isModified('password')) return next();
+
+  try {
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
