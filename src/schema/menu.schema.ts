@@ -1,44 +1,70 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { ObjectType, Field, ID, Float } from '@nestjs/graphql';
+import {
+  ObjectType,
+  Field,
+  ID,
+  Float,
+  Int,
+} from '@nestjs/graphql';
 
 @Schema()
 @ObjectType()
-export class MenuItem {
+export class Item {
+  @Field(() => ID, { name: 'id' })
+  _id?: Types.ObjectId;
+
+  @Field()
+  @Prop({ required: true })
+  name: string;
+
+  @Field(() => Float)
+  @Prop({ required: true })
+  price: number;
+
+  @Field(() => Boolean)
+  @Prop({ required: true, default: true })
+  isAvailable: boolean;
+
+  @Field(() => Int, { nullable: true })
+  @Prop({ required: false })
+  quantity?: number;
+
+  @Field({ nullable: true })
+  @Prop()
+  description?: string;
+
+  @Field({ nullable: true })
+  @Prop()
+  imageUrl?: string;
+
+  @Field({ nullable: true })
+  @Prop()
+  isVegetarian?: boolean;
+}
+
+export const ItemSchema = SchemaFactory.createForClass(Item);
+
+@Schema()
+@ObjectType()
+export class MenuCategory {
   @Prop({ required: true })
   @Field()
   name: string;
 
-  @Prop()
-  @Field({ nullable: true })
-  description?: string;
-
-  @Prop({ required: true })
-  @Field(() => Float)
-  price: number;
-
-  @Prop()
-  @Field({ nullable: true })
-  imageUrl?: string;
-
-  @Prop()
-  @Field({ nullable: true })
-  isVegetarian?: boolean;
-
-  @Prop({ type: Types.ObjectId, ref: 'Category', required: true })
-  categoryId: Types.ObjectId;
-
-  @Field(() => ID)
-  get categoryIdStr(): string {
-    return this.categoryId.toString();
-  }
+  @Prop({ type: [ItemSchema], default: [] })
+  @Field(() => [Item])
+  items: Item[];
 }
 
-export const MenuItemSchema = SchemaFactory.createForClass(MenuItem);
+export const MenuCategorySchema = SchemaFactory.createForClass(MenuCategory);
 
 @Schema({ timestamps: true })
 @ObjectType()
 export class Menu extends Document {
+  @Field(() => ID)
+  declare id: string;
+
   @Prop({ required: true })
   @Field(() => ID)
   canteenId: Types.ObjectId;
@@ -51,9 +77,9 @@ export class Menu extends Document {
   @Field(() => [ID])
   schoolIds: Types.ObjectId[];
 
-  @Prop({ type: [MenuItemSchema], default: [] })
-  @Field(() => [MenuItem])
-  items: Types.DocumentArray<MenuItem>;
+  @Prop({ type: [MenuCategorySchema], default: [] })
+  @Field(() => [MenuCategory])
+  categories: MenuCategory[];
 }
 
 export const MenuSchema = SchemaFactory.createForClass(Menu);

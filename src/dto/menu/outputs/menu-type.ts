@@ -1,5 +1,5 @@
 import { ObjectType, Field, ID } from '@nestjs/graphql';
-import { MenuItemType } from './menu-item-type';
+import { MenuCategoryType } from './menu-category-type';
 
 @ObjectType()
 export class MenuType {
@@ -15,6 +15,6 @@ export class MenuType {
   @Field(() => [ID])
   schoolIds: string[];
 
-  @Field(() => [MenuItemType])
-  items: MenuItemType[];
+  @Field(() => [MenuCategoryType])
+  items: MenuCategoryType[];
 }

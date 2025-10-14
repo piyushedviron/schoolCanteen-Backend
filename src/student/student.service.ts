@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
   Injectable,
   ConflictException,
@@ -20,77 +22,124 @@ export class StudentService {
   ) {}
 
   async createStudent(data: CreateStudentDto) {
-    const existing = await this.studentModel.findOne({ email: data.email });
-    if (existing) throw new ConflictException('Student already exists');
-    const newStudent = new this.studentModel(data);
-    await newStudent.save();
-    const { password: _, ...result } = newStudent.toObject();
-    return result;
+    try {
+      const existing = await this.studentModel.findOne({ email: data.email });
+      if (existing) throw new ConflictException('Student already exists');
+      const newStudent = new this.studentModel(data);
+      await newStudent.save();
+      const { password: _, ...result } = newStudent.toObject();
+      return result;
+    } catch (error) {
+      if (error instanceof ConflictException) throw error;
+      throw new InternalServerErrorException(
+        `Failed to create student: ${error.message}`,
+      );
+    }
   }
 
   async findAllStudents() {
-    return this.studentModel.find();
+    try {
+      return await this.studentModel.find();
+    } catch (error) {
+      throw new InternalServerErrorException(
+        `Failed to find students: ${error.message}`,
+      );
+    }
   }
 
   async findStudentById(id: string) {
-    const student = await this.studentModel.findById(id);
-    if (!student) throw new NotFoundException('Student not found');
-    return student;
+    try {
+      const student = await this.studentModel.findById(id);
+      if (!student) throw new NotFoundException('Student not found');
+      return student;
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        `Failed to find student: ${error.message}`,
+      );
+    }
   }
 
   async updateStudent(id: string, data: Partial<Student>) {
-    const updatedStudent = await this.studentModel
-      .findByIdAndUpdate(id, data, { new: true })
-      .exec();
+    try {
+      const updatedStudent = await this.studentModel
+        .findByIdAndUpdate(id, data, { new: true })
+        .exec();
 
-    if (!updatedStudent) {
-      throw new NotFoundException('Student not found');
+      if (!updatedStudent) {
+        throw new NotFoundException('Student not found');
+      }
+
+      return updatedStudent;
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        `Failed to update student: ${error.message}`,
+      );
     }
-
-    return updatedStudent;
   }
 
   async removeStudent(id: string) {
-    const deletedStudent = await this.studentModel.findByIdAndDelete(id);
-    if (!deletedStudent) {
-      throw new NotFoundException('Student not found');
+    try {
+      const deletedStudent = await this.studentModel.findByIdAndDelete(id);
+      if (!deletedStudent) {
+        throw new NotFoundException('Student not found');
+      }
+      return deletedStudent;
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        `Failed to remove student: ${error.message}`,
+      );
     }
-    return deletedStudent;
   }
 
   async validateUser(email: string, password: string) {
-    const student = await this.studentModel.findOne({ email });
-    console.log(student,email);
-    if (!student) return null;
+    try {
+      const student = await this.studentModel.findOne({ email });
+      console.log(student, email);
+      if (!student) return null;
 
-    const isMatch = await bcrypt.compare(password, student.password);
-    console.log(isMatch, password, student.password);
+      const isMatch = await bcrypt.compare(password, student.password);
+      console.log(isMatch, password, student.password);
 
-    if (!isMatch) return null;
-    return student;
+      if (!isMatch) return null;
+      return student;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        `Failed to validate user: ${error.message}`,
+      );
+    }
   }
 
   async login(email: string, password: string) {
-    const student = await this.validateUser(email, password);
-    console.log(email, password);
-    if (!student) throw new NotFoundException('Invalid credentials');
+    try {
+      const student = await this.validateUser(email, password);
+      console.log(email, password);
+      if (!student) throw new NotFoundException('Invalid credentials');
 
-    const payload = {
-      email: student.email,
-      sub: student._id,
-      name: student.name,
-    };
-    return {
-      access_token: this.jwtService.sign(payload),
-      student: {
-        _id: student._id,
+      const payload = {
         email: student.email,
+        sub: student._id,
         name: student.name,
-      },
-    };
+      };
+      return {
+        access_token: this.jwtService.sign(payload),
+        student: {
+          _id: student._id,
+          email: student.email,
+          name: student.name,
+        },
+      };
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        `Failed to login: ${error.message}`,
+      );
+    }
   }
 
-  async verifyToken(token: string) {
+  verifyToken(token: string) {
     try {
       return this.jwtService.verify(token);
     } catch {

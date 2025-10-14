@@ -2,31 +2,28 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type MenuItem {
-  name: String!
-  description: String
-  price: Float!
-  imageUrl: String
-  isVegetarian: Boolean
-  categoryIdStr: ID!
-}
-
-type MenuItemType {
+type Item {
   id: ID!
   name: String!
-  description: String
   price: Float!
+  isAvailable: Boolean!
+  quantity: Int
+  description: String
   imageUrl: String
   isVegetarian: Boolean
-  categoryId: ID!
 }
 
-type MenuType {
+type MenuCategory {
+  name: String!
+  items: [Item!]!
+}
+
+type Menu {
   id: ID!
   canteenId: ID!
   trusteeId: ID!
   schoolIds: [ID!]!
-  items: [MenuItemType!]!
+  categories: [MenuCategory!]!
 }
 
 type Student {
@@ -46,18 +43,20 @@ type LoginResponse {
 
 type Query {
   sayHello: String!
-  menuByCanteen(canteenId: ID!): MenuType!
+  menuByCanteen(canteenId: ID!): [Menu!]!
 }
 
 type Mutation {
-  createMenu(input: CreateMenuInput!): MenuType!
-  updateMenu(input: UpdateMenuInput!): MenuType!
-  deleteMenu(id: ID!): MenuType!
-  addSchool(menuId: ID!, schoolId: ID!): MenuType!
-  removeSchool(menuId: ID!, schoolId: ID!): MenuType!
-  addItem(menuId: ID!, item: MenuItemInput!): MenuType!
-  updateItem(menuId: ID!, itemId: ID!, item: MenuItemInput!): MenuType!
-  removeItem(menuId: ID!, itemId: ID!): MenuType!
+  createMenu(input: CreateMenuInput!): Menu!
+  updateMenu(input: UpdateMenuInput!): Menu!
+  deleteMenu(id: ID!): Menu!
+  addCategory(menuId: ID!, category: MenuCategoryInput!): Menu!
+  addItemToCategory(menuId: ID!, categoryName: String!, item: MenuItemInput!): Menu!
+  removeItemFromCategory(menuId: ID!, categoryName: String!, itemName: String!): Menu!
+  removeItemFromCategoryById(menuId: ID!, categoryName: String!, itemId: ID!): Menu!
+  removeSchoolFromMenu(menuId: ID!, schoolId: ID!): Menu!
+  updateItemQuantity(menuId: ID!, categoryName: String!, itemId: ID!, newQuantity: Int!): Menu!
+  updateItemInCategory(menuId: ID!, categoryName: String!, itemId: ID!, updateData: UpdateMenuItemInput!): Menu!
   studentLogin(loginData: LoginStudentInput!): LoginResponse!
 }
 
@@ -65,24 +64,40 @@ input CreateMenuInput {
   canteenId: ID!
   trusteeId: ID!
   schoolIds: [ID!]!
-  items: [MenuItemInput!]! = []
+  categories: [MenuCategoryInput!]!
+}
+
+input MenuCategoryInput {
+  name: String!
+  items: [MenuItemInput!]!
 }
 
 input MenuItemInput {
   name: String!
-  description: String
   price: Float!
+  isAvailable: Boolean! = true
+  quantity: Int
+  description: String
   imageUrl: String
   isVegetarian: Boolean
-  categoryId: ID!
 }
 
 input UpdateMenuInput {
   canteenId: ID
   trusteeId: ID
   schoolIds: [ID!]
-  items: [MenuItemInput!] = []
+  categories: [MenuCategoryInput!]
   id: ID!
+}
+
+input UpdateMenuItemInput {
+  name: String
+  price: Float
+  isAvailable: Boolean = true
+  quantity: Int
+  description: String
+  imageUrl: String
+  isVegetarian: Boolean
 }
 
 input LoginStudentInput {

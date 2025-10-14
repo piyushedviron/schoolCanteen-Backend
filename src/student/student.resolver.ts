@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-catch */
 import {
   Resolver,
   Mutation,
@@ -25,6 +26,13 @@ export class StudentResolver {
 
   @Mutation(() => LoginResponse)
   async studentLogin(@Args('loginData') loginData: LoginStudentInput) {
-    return this.studentService.login(loginData.email, loginData.password);
+    try {
+      return await this.studentService.login(
+        loginData.email,
+        loginData.password,
+      );
+    } catch (error) {
+      throw error;
+    }
   }
 }

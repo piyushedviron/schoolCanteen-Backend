@@ -1,5 +1,5 @@
 import { InputType, Field, ID } from '@nestjs/graphql';
-import { MenuItemInput } from './menu-item-input';
+import { MenuCategoryInput } from './menu-category-input';
 
 @InputType()
 export class CreateMenuInput {
@@ -12,6 +12,6 @@ export class CreateMenuInput {
   @Field(() => [ID])
   schoolIds: string[];
 
-  @Field(() => [MenuItemInput], { defaultValue: [] })
-  items: MenuItemInput[];
+  @Field(() => [MenuCategoryInput])
+  categories: MenuCategoryInput[];
 }
