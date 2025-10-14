@@ -9,6 +9,7 @@ export class Address {
 
     _id: false;
 
+    @Field()
     @Prop({
         type: String,
         required: true,
@@ -17,6 +18,7 @@ export class Address {
     })
     city: string;
 
+    @Field()
     @Prop({
         type: String,
         required: true,
@@ -25,6 +27,7 @@ export class Address {
     })
     state: string;
 
+    @Field()
     @Prop({
         type: String,
         required: true,
@@ -33,12 +36,14 @@ export class Address {
     })
     country: string;
 
+    @Field()
     @Prop({
         type: String,
         required: true,
     })
     pin: string;
 
+    @Field()
     @Prop({
         type: String,
         required: true,
@@ -46,6 +51,7 @@ export class Address {
         toLowerCase: true
     })
     address: string;
+
 }
 
 @ObjectType()
@@ -53,79 +59,82 @@ export class Cashfree_Cred {
 
     _id: false;
 
+    @Field({ nullable: true })
     @Prop({
         type: String,
-        default: null
+        default: ""
     })
     client_id: string;
 
+    @Field({ nullable: true })
     @Prop({
         type: String,
-        default: null
+        default: ""
     })
     client_secret: string;
 
+    @Field({ nullable: true })
     @Prop({
         type: String,
-        default: null
+        default: ""
     })
     api_key: string;
-
 
 }
 
 @ObjectType()
 export class Bank_Details {
 
-    _id:false;
+    _id: false;
 
-    @Field(() => String, { nullable: true })
+    @Field({ nullable: true })
     @Prop({
         type: String,
-        default:null
+        default: ""
     })
     account_holder_name: string;
 
-    @Field(() => String, { nullable: true })
+    @Field({ nullable: true })
     @Prop({
         type: String,
-        default:null
+        default: ""
     })
     account_number: string;
 
-    @Field(() => String, { nullable: true })
+    @Field({ nullable: true })
     @Prop({
-        type:String,
-        default:null
+        type: String,
+        default: ""
     })
-    ifsc_code:string;
+    ifsc_code: string;
 
-    @Field(()=>String)
+    @Field({ nullable: true })
     @Prop({
-        type:String,
-        default:null
+        type: String,
+        default: ""
     })
-    beneficary_bank_and_address:string;
+    beneficary_bank_and_address: string;
 
 }
 
 @ObjectType()
 @Schema({ timestamps: true })
 export class Canteen extends Document {
-    @Field(() => ID)
+    @Field(() => ID, { nullable: true })
     @Prop({
         type: Types.ObjectId,
     })
     trustee_id: Types.ObjectId;
 
-    @Field(() => [ID])
+    @Field(() => [ID], { nullable: true })
     @Prop({
-        type: Types.ObjectId,
-        
-    })
-    school_ids: [Types.ObjectId];
+        type: [String],
+        default: []
 
-    @Field(() => String)
+    })
+    school_ids: string[];
+
+    @Field()
     @Prop({
         type: String,
         required: true,
@@ -134,7 +143,7 @@ export class Canteen extends Document {
     })
     canteen_name: string;
 
-    @Field(() => String)
+    @Field()
     @Prop({
         type: String,
         required: true,
@@ -144,7 +153,7 @@ export class Canteen extends Document {
     })
     email: string;
 
-    @Field(() => String)
+    @Field()
     @Prop({
         type: String,
         required: true,
@@ -161,17 +170,17 @@ export class Canteen extends Document {
     location: Address;
 
     // add bank 
-    @Field(()=>Bank_Details,{nullable:true})
+    @Field(() => Bank_Details, { nullable: true })
     @Prop({
-        type:Bank_Details,
-        default:null
+        type: Bank_Details,
+        default: null
     })
-    bank_details:Bank_Details;
+    bank_details: Bank_Details;
 
-    @Field(() => String, { nullable: true })
+    @Field({ nullable: true })
     @Prop({
         type: String,
-        default:null
+        default: ""
     })
     logo: string;
 
@@ -189,26 +198,26 @@ export class Canteen extends Document {
     })
     isOpen: boolean;
 
-    @Field(() => String)
+    @Field({ nullable: true })
     @Prop({
         type: String,
-        default:null
+        default: ""
     })
     pg_key: string;
 
-    @Field(()=>String)
+    @Field()
     @Prop({
-        type:String,
-        required:true,
+        type: String,
+        required: true,
         // minLength:10,
         // maxLength:10
     })
-    phone_number:string;
-    
-    @Field(()=>Cashfree_Cred)
+    phone_number: string;
+
+    @Field(() => Cashfree_Cred)
     @Prop({
         type: Cashfree_Cred,
-        default:null
+        default: null
     })
     cashfree_cred: Cashfree_Cred;
 
@@ -239,9 +248,9 @@ CanteenSchema.pre('save', async function (next) {
     }
 })
 
-CanteenSchema.methods.verifyPassword = async function(password:string):Promise<boolean>{
+CanteenSchema.methods.verifyPassword = async function (password: string): Promise<boolean> {
     try {
-        const isPasswordCorrect = await bcrypt.compare(password,this.password);
+        const isPasswordCorrect = await bcrypt.compare(password, this.password);
 
         return isPasswordCorrect;
     } catch (error) {

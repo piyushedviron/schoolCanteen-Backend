@@ -18,6 +18,6 @@ import { JwtModule } from '@nestjs/jwt';
     })
   ],
   controllers: [CanteenController],
-  providers: [CanteenService]
+  providers: [CanteenService,]
 })
 export class CanteenModule { }

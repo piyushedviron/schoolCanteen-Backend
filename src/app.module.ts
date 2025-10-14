@@ -15,11 +15,11 @@ import { ConfigModule } from '@nestjs/config';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     MongooseModule.forRoot(process.env.MONGO_URI!),
-    // GraphQLModule.forRoot<ApolloDriverConfig>({
-    //   driver: ApolloDriver,
-    //   autoSchemaFile: join(process.cwd(), '/src/schema.gql'),
-    //   playground: process.env.NODE_ENV === 'dev',
-    // }),
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: join(process.cwd(), '/src/schema.gql'),
+      playground: process.env.NODE_ENV === 'dev',
+    }),
     OrderModule,
     MenuModule,
     CanteenModule,
