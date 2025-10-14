@@ -11,6 +11,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'path';
 import { AppResolver } from './app.resolver';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
@@ -24,9 +25,9 @@ import { AppResolver } from './app.resolver';
     OrderModule,
     MenuModule,
     CanteenModule,
-    StudentModule,
+    StudentModule
   ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
 })
-export class AppModule {}
+export class AppModule { }
