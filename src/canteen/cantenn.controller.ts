@@ -70,7 +70,7 @@ export class CanteenController {
 
   @UseGuards(CanteenGuard)
   @Delete('remove')
-  async removeCanteen(@Request() req: any): Promise<Boolean> {
+  async removeCanteen(@Request() req: any): Promise<boolean> {
     return this.canteenService.deleteCanteen(req.canteen.id);
   }
 }

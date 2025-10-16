@@ -12,7 +12,7 @@ import { UpdateInput } from 'src/dto/canteen/updateInput.dto';
 import { Canteen, CanteenSchema } from 'src/schema/canteen.schema';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
-import { LoginResponse } from 'src/dto/canteen/loginResponse.dto';
+import { CanteenLoginResponse } from 'src/dto/canteen/loginResponse.dto';
 
 export interface canteenResponse {
   message: string;
@@ -91,7 +91,7 @@ export class CanteenService {
   }
 
   // assuming for login will get email and password
-  async loginCanteen(loginData: loginData): Promise<LoginResponse> {
+  async loginCanteen(loginData: loginData): Promise<CanteenLoginResponse> {
     try {
       const canteen = await this.canteenModel.findOne(
         { email: loginData.email },
@@ -103,11 +103,12 @@ export class CanteenService {
           phone_number: 1,
           bank_details: 1,
           location: 1,
+          password: 1,
         },
       );
 
       if (!canteen) {
-        throw new ConflictException('Wrong credentials');
+        throw new ConflictException('No Email Found');
       }
 
       const verifyPassword = await bcrypt.compare(
@@ -200,6 +201,7 @@ export class CanteenService {
         phone_number: 1,
         bank_details: 1,
         location: 1,
+        // cashfree_cred: 1,
       });
 
       if (!canteen) {
@@ -327,7 +329,7 @@ export class CanteenService {
     }
   }
 
-  async deleteCanteen(id: string): Promise<Boolean> {
+  async deleteCanteen(id: string): Promise<boolean> {
     try {
       const canteen = await this.canteenModel.findByIdAndDelete(id);
 

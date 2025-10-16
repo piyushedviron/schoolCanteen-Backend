@@ -4,6 +4,8 @@ import { Order, ORDER_STATUS } from 'src/schema/orders.schema';
 import { OrderInput } from 'src/dto/order/orderInput.dto';
 import { OrderResponse } from 'src/dto/order/orderResponse.dto';
 import { Filters } from 'src/dto/order/Filter.dto';
+import { UseGuards } from '@nestjs/common';
+import { CanteenGuard } from 'src/canteen/canteen.guard';
 
 @Resolver(() => Order)
 export class OrderResolver {
@@ -45,13 +47,19 @@ export class OrderResolver {
     return this.orderService.updateOrderStatus(id, status);
   }
 
-  @Query(() => Order, { name: 'orderForCanteen' })
+  @UseGuards(CanteenGuard)
+  @Query(() => OrderResponse, { name: 'orderForCanteen' })
   // guard implementation
   async ordersForCanteen(
     @Context() context,
     @Args('filters', { type: () => Filters }) filters: Filters,
   ) {
-    const canteenId = context.req.canteen._id;
-    return this.orderService.ordersForCanteen('', filters);
+    const canteenId = context.req.canteen.id;
+    const response = await this.orderService.ordersForCanteen(
+      canteenId,
+      filters,
+    );
+    console.log('🚀 ~ OrderResolver ~ ordersForCanteen ~ response:', response);
+    return response;
   }
 }

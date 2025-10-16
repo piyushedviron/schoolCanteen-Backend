@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
@@ -71,6 +69,7 @@ export class MenuService {
 
   /** Get all menus by canteen */
   async getMenuByCanteen(canteenId: string): Promise<Menu[]> {
+    console.log("🚀 ~ MenuService ~ getMenuByCanteen ~ canteenId:", canteenId)
     try {
       const menus = await this.menuModel.find({
         canteenId: new Types.ObjectId(canteenId),

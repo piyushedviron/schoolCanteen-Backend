@@ -1,17 +1,16 @@
-import { Field,InputType } from "@nestjs/graphql";
-import { IsEmail, IsNotEmpty, IsString } from "class-validator";
+import { Field, InputType } from '@nestjs/graphql';
+import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
 
 @InputType()
-export class CanteenLoginInput{
-    @Field()
-    @IsNotEmpty()
-    @IsString()
-    @IsEmail()
-    email:string;
+export class CanteenLoginInput {
+  @Field()
+  @IsNotEmpty()
+  @IsString()
+  @IsEmail()
+  email: string;
 
-    @Field()
-    @IsNotEmpty()
-    @IsString()
-    password:string;
+  @Field()
+  @IsNotEmpty()
+  @IsString()
+  password: string;
 }
-

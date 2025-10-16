@@ -24,9 +24,9 @@ import { AppResolver } from './app.resolver';
     OrderModule,
     MenuModule,
     CanteenModule,
-    StudentModule
+    StudentModule,
   ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
 })
-export class AppModule { }
+export class AppModule {}

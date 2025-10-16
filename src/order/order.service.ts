@@ -8,6 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { OrderResponse } from 'src/dto/order/orderResponse.dto';
 import { Order, ORDER_STATUS } from 'src/schema/orders.schema';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class OrderService {
@@ -46,6 +47,7 @@ export class OrderService {
     filters: any,
   ): Promise<OrderResponse> {
     try {
+      const objId = new Types.ObjectId(canteenId);
       const {
         limit = 10,
         page = 1,
@@ -56,9 +58,18 @@ export class OrderService {
       //search by studentName,studentId, transactionId:collectId
       const skip = (page - 1) * limit;
       const orders = await this.orderModel.aggregate([
-        { $match: { canteen_id: canteenId } },
+        { $match: { canteen_id: objId } },
         { $skip: skip },
         { $limit: limit },
+        {
+          $lookup: {
+            from: 'students',
+            localField: 'student_id',
+            foreignField: '_id',
+            as: 'student',
+          },
+        },
+        { $unwind: { path: '$student', preserveNullAndEmptyArrays: true } },
       ]);
 
       if (!orders || orders.length === 0) {

@@ -1,5 +1,4 @@
 /* eslint-disable no-useless-catch */
-/* eslint-disable prettier/prettier */
 import { Resolver, Query, Mutation, Args, ID, Int } from '@nestjs/graphql';
 import { MenuService } from './menu.service';
 import { CreateMenuInput } from '../dto/menu/inputs/create-menu-input';
@@ -8,14 +7,18 @@ import { Menu } from '../schema/menu.schema';
 import { MenuItemInput } from '../dto/menu/inputs/menu-item-input';
 import { UpdateMenuItemInput } from '../dto/menu/inputs/update-menu-item-input';
 import { MenuCategoryInput } from '../dto/menu/inputs/menu-category-input';
-import { InternalServerErrorException } from '@nestjs/common';
+import { InternalServerErrorException, UseGuards } from '@nestjs/common';
+import { CanteenGuard } from 'src/canteen/canteen.guard';
 
 @Resolver(() => Menu)
 export class MenuResolver {
   constructor(private readonly menuService: MenuService) {}
 
+  // @UseGuards(CanteenGuard)
   @Query(() => [Menu])
-  async menuByCanteen(@Args('canteenId', { type: () => ID }) canteenId: string) {
+  async menuByCanteen(
+    @Args('canteenId', { type: () => ID }) canteenId: string,
+  ) {
     try {
       return await this.menuService.getMenuByCanteen(canteenId);
     } catch (error) {
@@ -69,7 +72,11 @@ export class MenuResolver {
     @Args('item') item: MenuItemInput,
   ) {
     try {
-      return await this.menuService.addItemToCategory(menuId, categoryName, item);
+      return await this.menuService.addItemToCategory(
+        menuId,
+        categoryName,
+        item,
+      );
     } catch (error) {
       throw error;
     }

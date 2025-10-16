@@ -29,6 +29,81 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type Student {
+  _id: ID!
+  trusteeId: ID!
+  schoolId: ID!
+  name: String!
+  email: String!
+  balance: Float
+  enrollment: String!
+}
+
+type OrderDTO {
+  _id: String!
+  canteen_id: String!
+  student_id: String!
+  trustee_id: String!
+  collect_id: String!
+  school_id: String!
+  net_amount: Float!
+  discount: Float!
+  order_status: String!
+  order_date: DateTime!
+  payment_status: String!
+  order_items: [OrderItem!]!
+  createdAt: String!
+  student: Student
+}
+
+type OrderResponse {
+  message: String!
+  data: [OrderDTO!]!
+  error: String
+}
+
+type Address {
+  city: String!
+  state: String!
+  country: String!
+  pin: String!
+  address: String!
+}
+
+type Cashfree_Cred {
+  client_id: String
+  client_secret: String
+  api_key: String
+}
+
+type Bank_Details {
+  account_holder_name: String
+  account_number: String
+  ifsc_code: String
+  beneficary_bank_and_address: String
+}
+
+type Canteen {
+  trustee_id: ID
+  school_ids: [ID!]
+  canteen_name: String!
+  email: String!
+  password: String!
+  location: Address!
+  bank_details: Bank_Details
+  logo: String
+  isActive: Boolean
+  isOpen: Boolean
+  pg_key: String
+  phone_number: String!
+  cashfree_cred: Cashfree_Cred!
+}
+
+type CanteenLoginResponse {
+  data: Canteen!
+  token: String!
+}
+
 type Item {
   id: ID!
   name: String!
@@ -53,37 +128,6 @@ type Menu {
   categories: [MenuCategory!]!
 }
 
-type Address {
-  city: String!
-  state: String!
-  country: String!
-  pin: String!
-  address: String!
-}
-
-type Cashfree_Cred {
-  client_id: String
-  client_secret: String
-  api_key: String
-}
-
-type Bank_Details {
-  account_holder_name: String
-  account_number: String
-  ifsc_code: String
-  beneficary_bank_and_address: String
-}
-
-type Student {
-  _id: ID!
-  trusteeId: ID!
-  schoolId: ID!
-  name: String!
-  email: String!
-  balance: Float
-  enrollment: String!
-}
-
 type LoginResponse {
   access_token: String!
   student: Student!
@@ -93,7 +137,9 @@ type Query {
   sayHello: String!
   orderDetails(id: String!): Order!
   ordersByStudent(filters: Filters!): [Order!]!
-  orderForCanteen(filters: Filters!): Order!
+  orderForCanteen(filters: Filters!): OrderResponse!
+  getCanteensBySchoolId: Canteen!
+  getCanteenById: Canteen!
   menuByCanteen(canteenId: ID!): [Menu!]!
 }
 
@@ -107,6 +153,7 @@ input Filters {
 
 type Mutation {
   updateOrderStatus(id: String!, status: String!): Order!
+  loginCanteen(body: CanteenLoginInput!): CanteenLoginResponse!
   createMenu(input: CreateMenuInput!): Menu!
   updateMenu(input: UpdateMenuInput!): Menu!
   deleteMenu(id: ID!): Menu!
@@ -118,6 +165,11 @@ type Mutation {
   updateItemQuantity(menuId: ID!, categoryName: String!, itemId: ID!, newQuantity: Int!): Menu!
   updateItemInCategory(menuId: ID!, categoryName: String!, itemId: ID!, updateData: UpdateMenuItemInput!): Menu!
   studentLogin(loginData: LoginStudentInput!): LoginResponse!
+}
+
+input CanteenLoginInput {
+  email: String!
+  password: String!
 }
 
 input CreateMenuInput {
