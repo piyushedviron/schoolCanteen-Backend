@@ -16,19 +16,23 @@ import { CurrentCanteen } from '../canteen/current-canteen.decorator';
 export class MenuResolver {
   constructor(private readonly menuService: MenuService) {}
 
-  @UseGuards(CanteenJwtAuthGuard)
+  // @UseGuards(CanteenJwtAuthGuard)
   //how to get id for this request
   @Query(() => PaginatedMenuResponse)
   async menuByCanteen(
-    @CurrentCanteen() canteen: any,
+    // @CurrentCanteen() canteen: any,
     @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
     page: number,
     @Args('limit', { type: () => Int, nullable: true, defaultValue: 10 })
     limit: number,
+    @Args('canteenId', { type: () => ID }) canteenId: string
   ) {
     try {
-      console.log(canteen._id);
-      return await this.menuService.getMenuByCanteen(canteen._id, page, limit);
+      return await this.menuService.getMenuByCanteen(
+        canteenId,
+        page,
+        limit,
+      );
     } catch (error) {
       throw error;
     }

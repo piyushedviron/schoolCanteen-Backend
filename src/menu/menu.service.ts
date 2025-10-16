@@ -87,6 +87,7 @@ export class MenuService {
   }> {
     try {
       // Validate pagination parameters
+      console.log(canteenId);
       const currentPage = Math.max(1, page);
       const pageSize = Math.max(1, Math.min(100, limit)); // Max 100 items per page
 
@@ -101,7 +102,7 @@ export class MenuService {
 
       // Fetch paginated menus
       const menus = await this.menuModel
-        .find({canteenId})
+        .find({ canteenId: new Types.ObjectId(canteenId) })
         .skip(skip)
         .limit(pageSize)
         .sort({ createdAt: -1 }); // Sort by newest first
@@ -152,7 +153,11 @@ export class MenuService {
 
       return await menu.save();
     } catch (error) {
-      if (error instanceof NotFoundException || error instanceof BadRequestException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      )
+        throw error;
       throw new InternalServerErrorException(
         `Failed to update menu: ${error.message}`,
       );
@@ -237,9 +242,10 @@ export class MenuService {
       );
       if (!category) throw new NotFoundException('Category not found');
       itemName = itemName.toLowerCase();
-      category.items = category.items.filter((i) => i.name.toLowerCase() !== itemName);
+      category.items = category.items.filter(
+        (i) => i.name.toLowerCase() !== itemName,
+      );
 
-      
       return await menu.save();
     } catch (error) {
       if (error instanceof NotFoundException) throw error;

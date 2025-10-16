@@ -67,6 +67,7 @@ type Bank_Details {
 }
 
 type Canteen {
+  _id: ID!
   trustee_id: ID
   school_ids: [ID!]
   canteen_name: String!
@@ -132,7 +133,7 @@ type Query {
   orderForCanteen(filters: Filters!): [Order!]!
   CanteensBySchoolId: [Canteen!]!
   getCanteenById: Canteen!
-  menuByCanteen(page: Int = 1, limit: Int = 10): PaginatedMenuResponse!
+  menuByCanteen(page: Int = 1, limit: Int = 10, canteenId: ID!): PaginatedMenuResponse!
 }
 
 input Filters {

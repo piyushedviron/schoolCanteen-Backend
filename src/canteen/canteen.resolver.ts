@@ -14,6 +14,7 @@ import { OrderService } from 'src/order/order.service';
 import { ORDER_STATUS } from 'src/schema/orders.schema';
 import { CurrentCanteen } from './current-canteen.decorator';
 import { Filters } from 'src/dto/order/Filter.dto';
+import { CanteenOutput } from 'src/dto/canteen/canteenOutput.dto';
 
 @Resolver(() => Canteen)
 export class CanteenResolver {
@@ -73,7 +74,7 @@ export class CanteenResolver {
   @Query(() => Canteen)
   // guard implementation
   // To be asked by raj where the id will come from
-  async getCanteenById(@CurrentStudent() canteen: any): Promise<any> {
+  async getCanteenById(@CurrentStudent() canteen: any): Promise<CanteenOutput> {
     // const canteenId = context?.req?.student.canteen_id;
 
     console.log('canteen', canteen._id);

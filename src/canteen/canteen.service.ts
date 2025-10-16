@@ -14,6 +14,7 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { CanteenLoginResponse } from 'src/dto/canteen/loginResponse.dto';
 import { CanteenLoginInput } from 'src/dto/canteen/canteenLoginInput.dto';
+import { CanteenOutput } from 'src/dto/canteen/canteenOutput.dto';
 
 export interface canteenResponse {
   message: string;
@@ -146,10 +147,10 @@ export class CanteenService {
           location: 1,
         },
       );
-      console.log(canteens);
+      console.log(schoolId);
 
       if (!canteens || canteens.length === 0) {
-        return null;
+        return [];
       }
       return canteens;
     } catch (error) {
@@ -157,12 +158,13 @@ export class CanteenService {
     }
   }
 
-  async getCanteenById(id: string): Promise<any> {
+  async getCanteenById(id: string): Promise<CanteenOutput> {
     try {
       const canteen = await this.canteenModel.findById(id);
       if (!canteen) {
         throw new NotFoundException(`Canteen with id ${id} not found`);
       }
+      console.log(canteen, id);
       return canteen;
     } catch (error) {
       console.log(error.message);

@@ -27,10 +27,13 @@ export class CanteenJwtStrategy extends PassportStrategy(
     if (!payload.id || !payload.email) {
       throw new UnauthorizedException('Invalid token payload');
     }
+    console.log(payload);
 
     const canteen = await this.canteenModel.findOne({
       _id: payload.id,
     });
+
+    console.log(canteen);
 
     if (!canteen) {
       throw new UnauthorizedException('Invalid token payload');
