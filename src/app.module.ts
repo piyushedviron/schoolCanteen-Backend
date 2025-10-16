@@ -15,18 +15,35 @@ import { AppResolver } from './app.resolver';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    MongooseModule.forRoot(process.env.MONGODB_URL!),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => {
+        const uri = configService.get<string>('MONGODB_URL');
+        if (!uri) {
+          throw new Error(
+            'MONGODB_URL is not defined in environment variables',
+          );
+        }
+        return {
+          uri,
+          retryAttempts: 3,
+          retryDelay: 1000,
+        };
+      },
+      inject: [ConfigService],
+    }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+      context: ({ req }) => ({ req }),
       playground: true,
     }),
     OrderModule,
     MenuModule,
     CanteenModule,
-    StudentModule
+    StudentModule,
   ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
 })
-export class AppModule { }
+export class AppModule {}

@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
@@ -12,7 +14,6 @@ import * as bcrypt from 'bcrypt';
 import { Student } from '../schema/students.schema';
 import { CreateStudentDto } from 'src/dto/student/create-student-dto';
 import { JwtService } from '@nestjs/jwt';
-import { log } from 'console';
 
 @Injectable()
 export class StudentService {
@@ -60,11 +61,14 @@ export class StudentService {
     }
   }
 
-  async updateStudent(id: string, data: Partial<Student>) {
+  async updateStudent(id: string, data: Partial<Student>, student) {
     try {
+      console.log(student, id, data);
       const updatedStudent = await this.studentModel
-        .findByIdAndUpdate(id, data, { new: true })
+        .findByIdAndUpdate(student.userId, data, { new: true })
         .exec();
+
+      console.log(updatedStudent);
 
       if (!updatedStudent) {
         throw new NotFoundException('Student not found');
@@ -144,6 +148,25 @@ export class StudentService {
       return this.jwtService.verify(token);
     } catch {
       throw new NotFoundException('Invalid token');
+    }
+  }
+
+  async validateStudent(token: string): Promise<any | null> {
+    try {
+      const decodedPayload = await this.jwtService.verifyAsync(token, {
+        secret: process.env.JWT_SECRET,
+      });
+
+      const student = await this.studentModel.findById(decodedPayload.sub);
+
+      if (!student) {
+        throw new NotFoundException('Student not found');
+      }
+      return student;
+    } catch (error) {
+      console.log(error.message);
+
+      return null;
     }
   }
 }

@@ -29,6 +29,64 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type Student {
+  _id: ID!
+  trusteeId: ID!
+  schoolId: ID!
+  name: String!
+  email: String!
+  balance: Float
+  enrollment: String!
+  phone_number: String
+}
+
+type LoginResponse {
+  access_token: String!
+  student: Student!
+}
+
+type Address {
+  city: String!
+  state: String!
+  country: String!
+  pin: String!
+  address: String!
+}
+
+type Cashfree_Cred {
+  client_id: String
+  client_secret: String
+  api_key: String
+}
+
+type Bank_Details {
+  account_holder_name: String
+  account_number: String
+  ifsc_code: String
+  beneficary_bank_and_address: String
+}
+
+type Canteen {
+  trustee_id: ID
+  school_ids: [ID!]
+  canteen_name: String!
+  email: String!
+  password: String!
+  location: Address!
+  bank_details: Bank_Details
+  logo: String
+  isActive: Boolean
+  isOpen: Boolean
+  pg_key: String
+  phone_number: String!
+  cashfree_cred: Cashfree_Cred!
+}
+
+type CanteenLoginResponse {
+  data: Canteen
+  token: String!
+}
+
 type Item {
   id: ID!
   name: String!
@@ -53,48 +111,28 @@ type Menu {
   categories: [MenuCategory!]!
 }
 
-type Address {
-  city: String!
-  state: String!
-  country: String!
-  pin: String!
-  address: String!
+type PaginationInfo {
+  currentPage: Int!
+  pageSize: Int!
+  totalPages: Int!
+  totalItems: Int!
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
 }
 
-type Cashfree_Cred {
-  client_id: String
-  client_secret: String
-  api_key: String
-}
-
-type Bank_Details {
-  account_holder_name: String
-  account_number: String
-  ifsc_code: String
-  beneficary_bank_and_address: String
-}
-
-type Student {
-  _id: ID!
-  trusteeId: ID!
-  schoolId: ID!
-  name: String!
-  email: String!
-  balance: Float
-  enrollment: String!
-}
-
-type LoginResponse {
-  access_token: String!
-  student: Student!
+type PaginatedMenuResponse {
+  menus: [Menu!]!
+  pagination: PaginationInfo!
 }
 
 type Query {
   sayHello: String!
-  orderDetails(id: String!): Order!
   ordersByStudent(filters: Filters!): [Order!]!
-  orderForCanteen(filters: Filters!): Order!
-  menuByCanteen(canteenId: ID!): [Menu!]!
+  orderDetails(id: String!): Order!
+  orderForCanteen(filters: Filters!): [Order!]!
+  CanteensBySchoolId: [Canteen!]!
+  getCanteenById: Canteen!
+  menuByCanteen(page: Int = 1, limit: Int = 10): PaginatedMenuResponse!
 }
 
 input Filters {
@@ -106,7 +144,10 @@ input Filters {
 }
 
 type Mutation {
+  createOrder(body: OrderInput!): Order!
+  studentLogin(loginData: LoginStudentInput!): LoginResponse!
   updateOrderStatus(id: String!, status: String!): Order!
+  loginCanteen(body: CanteenLoginInput!): CanteenLoginResponse!
   createMenu(input: CreateMenuInput!): Menu!
   updateMenu(input: UpdateMenuInput!): Menu!
   deleteMenu(id: ID!): Menu!
@@ -117,11 +158,32 @@ type Mutation {
   removeSchoolFromMenu(menuId: ID!, schoolId: ID!): Menu!
   updateItemQuantity(menuId: ID!, categoryName: String!, itemId: ID!, newQuantity: Int!): Menu!
   updateItemInCategory(menuId: ID!, categoryName: String!, itemId: ID!, updateData: UpdateMenuItemInput!): Menu!
-  studentLogin(loginData: LoginStudentInput!): LoginResponse!
+}
+
+input OrderInput {
+  canteen_id: ID!
+  net_amount: Float!
+  discount: Float
+  order_items: [OrderItemInput!]!
+}
+
+input OrderItemInput {
+  name: String!
+  quantity: Int!
+  price: Float!
+}
+
+input LoginStudentInput {
+  email: String!
+  password: String!
+}
+
+input CanteenLoginInput {
+  email: String!
+  password: String!
 }
 
 input CreateMenuInput {
-  canteenId: ID!
   trusteeId: ID!
   schoolIds: [ID!]!
   categories: [MenuCategoryInput!]!
@@ -143,7 +205,6 @@ input MenuItemInput {
 }
 
 input UpdateMenuInput {
-  canteenId: ID
   trusteeId: ID
   schoolIds: [ID!]
   categories: [MenuCategoryInput!]
@@ -158,9 +219,4 @@ input UpdateMenuItemInput {
   description: String
   imageUrl: String
   isVegetarian: Boolean
-}
-
-input LoginStudentInput {
-  email: String!
-  password: String!
 }

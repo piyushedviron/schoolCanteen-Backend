@@ -2,9 +2,9 @@ import { ObjectType, Field } from '@nestjs/graphql';
 import { Canteen } from 'src/schema/canteen.schema';
 
 @ObjectType()
-export class LoginResponse {
-  @Field()
-  data: any;
+export class CanteenLoginResponse {
+  @Field(() => Canteen, { nullable: true })
+  data: Canteen;
 
   @Field()
   token: string;

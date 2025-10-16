@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { StudentService } from './student.service';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Student, StudentSchema } from '../schema/students.schema';
@@ -8,6 +8,7 @@ import { StudentController } from './student.controller';
 import { StudentResolver } from './student.resolver';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './jwt-strategy';
+import { OrderModule } from 'src/order/order.module';
 
 @Module({
   imports: [
@@ -23,8 +24,10 @@ import { JwtStrategy } from './jwt-strategy';
       }),
       inject: [ConfigService],
     }),
+    forwardRef(() => OrderModule),
   ],
   controllers: [StudentController],
-  providers: [StudentService, StudentResolver, JwtModule, JwtStrategy],
+  providers: [StudentService, StudentResolver, JwtStrategy],
+  exports: [StudentService, JwtStrategy],
 })
 export class StudentModule {}

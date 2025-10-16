@@ -8,6 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { OrderResponse } from 'src/dto/order/orderResponse.dto';
 import { Order, ORDER_STATUS } from 'src/schema/orders.schema';
+import { Student } from 'src/schema/students.schema';
 
 @Injectable()
 export class OrderService {
@@ -24,9 +25,7 @@ export class OrderService {
     try {
       const { canteen_id, net_amount, order_items } = body;
       const order = await this.orderModel.create({
-        canteen_id,
-        net_amount,
-        order_items,
+        ...body,
         school_id: schoolId,
         student_id: studentId,
       });
@@ -41,10 +40,7 @@ export class OrderService {
     }
   }
 
-  async ordersForCanteen(
-    canteenId: string,
-    filters: any,
-  ): Promise<OrderResponse> {
+  async ordersForCanteen(canteenId: string, filters: any): Promise<Order[]> {
     try {
       const {
         limit = 10,
@@ -61,19 +57,13 @@ export class OrderService {
         { $limit: limit },
       ]);
 
+      console.log('orders', orders);
+
       if (!orders || orders.length === 0) {
-        return {
-          message: 'No data found',
-          data: null,
-          error: null,
-        };
+        return [];
       }
 
-      return {
-        message: 'Orders fetched successfully',
-        data: orders,
-        error: null,
-      };
+      return orders;
     } catch (error) {
       throw new BadRequestException(error.message);
     }

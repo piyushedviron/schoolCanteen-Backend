@@ -1,46 +1,67 @@
 /* eslint-disable no-useless-catch */
 /* eslint-disable prettier/prettier */
 import { Resolver, Query, Mutation, Args, ID, Int } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { MenuService } from './menu.service';
 import { CreateMenuInput } from '../dto/menu/inputs/create-menu-input';
 import { UpdateMenuInput } from '../dto/menu/inputs/update-menu-input';
-import { Menu } from '../schema/menu.schema';
+import { Menu, PaginatedMenuResponse } from '../schema/menu.schema';
 import { MenuItemInput } from '../dto/menu/inputs/menu-item-input';
 import { UpdateMenuItemInput } from '../dto/menu/inputs/update-menu-item-input';
 import { MenuCategoryInput } from '../dto/menu/inputs/menu-category-input';
-import { InternalServerErrorException } from '@nestjs/common';
+import { CanteenJwtAuthGuard } from '../canteen/canteen-jwt-auth.guard';
+import { CurrentCanteen } from '../canteen/current-canteen.decorator';
 
 @Resolver(() => Menu)
 export class MenuResolver {
   constructor(private readonly menuService: MenuService) {}
 
-  @Query(() => [Menu])
-  async menuByCanteen(@Args('canteenId', { type: () => ID }) canteenId: string) {
+  @UseGuards(CanteenJwtAuthGuard)
+  //how to get id for this request
+  @Query(() => PaginatedMenuResponse)
+  async menuByCanteen(
+    @CurrentCanteen() canteen: any,
+    @Args('page', { type: () => Int, nullable: true, defaultValue: 1 })
+    page: number,
+    @Args('limit', { type: () => Int, nullable: true, defaultValue: 10 })
+    limit: number,
+  ) {
     try {
-      return await this.menuService.getMenuByCanteen(canteenId);
+      console.log(canteen._id);
+      return await this.menuService.getMenuByCanteen(canteen._id, page, limit);
     } catch (error) {
       throw error;
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
-  async createMenu(@Args('input') input: CreateMenuInput) {
+  async createMenu(
+    @Args('input') input: CreateMenuInput,
+    @CurrentCanteen() canteen: any,
+  ) {
     try {
-      return await this.menuService.createMenu(input);
+      return await this.menuService.createMenu(input, canteen._id);
     } catch (error) {
       throw error;
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
-  async updateMenu(@Args('input') input: UpdateMenuInput) {
+  async updateMenu(
+    @Args('input') input: UpdateMenuInput,
+    @CurrentCanteen() canteen: any,
+  ) {
     try {
-      return await this.menuService.updateMenu(input);
+      console.log(input);
+      return await this.menuService.updateMenu(input, canteen._id);
     } catch (error) {
       throw error;
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async deleteMenu(@Args('id', { type: () => ID }) id: string) {
     try {
@@ -50,6 +71,7 @@ export class MenuResolver {
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async addCategory(
     @Args('menuId', { type: () => ID }) menuId: string,
@@ -62,6 +84,7 @@ export class MenuResolver {
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async addItemToCategory(
     @Args('menuId', { type: () => ID }) menuId: string,
@@ -69,12 +92,17 @@ export class MenuResolver {
     @Args('item') item: MenuItemInput,
   ) {
     try {
-      return await this.menuService.addItemToCategory(menuId, categoryName, item);
+      return await this.menuService.addItemToCategory(
+        menuId,
+        categoryName,
+        item,
+      );
     } catch (error) {
       throw error;
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async removeItemFromCategory(
     @Args('menuId', { type: () => ID }) menuId: string,
@@ -92,6 +120,7 @@ export class MenuResolver {
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async removeItemFromCategoryById(
     @Args('menuId', { type: () => ID }) menuId: string,
@@ -109,6 +138,7 @@ export class MenuResolver {
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async removeSchoolFromMenu(
     @Args('menuId', { type: () => ID }) menuId: string,
@@ -121,6 +151,7 @@ export class MenuResolver {
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async updateItemQuantity(
     @Args('menuId', { type: () => ID }) menuId: string,
@@ -140,6 +171,7 @@ export class MenuResolver {
     }
   }
 
+  @UseGuards(CanteenJwtAuthGuard)
   @Mutation(() => Menu)
   async updateItemInCategory(
     @Args('menuId', { type: () => ID }) menuId: string,

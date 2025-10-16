@@ -13,7 +13,8 @@ import {
 import { canteenResponse, CanteenService } from './canteen.service';
 import { UpdateInput } from 'src/dto/canteen/updateInput.dto';
 import { CanteenInput } from 'src/dto/canteen/canteenInput.dto';
-import { CanteenGuard } from './canteen.guard';
+import { CanteenJwtAuthGuard } from './canteen-jwt-auth.guard';
+import { CurrentCanteen } from './current-canteen.decorator';
 
 @Controller('canteen')
 export class CanteenController {
@@ -41,34 +42,38 @@ export class CanteenController {
   //     return this.canteenService.getCanteenById(req.canteen.id);
   // }
 
-  @UseGuards(CanteenGuard)
+  @UseGuards(CanteenJwtAuthGuard)
   @Patch('updateInfo')
   async updateCanteenInfo(
-    @Request() req: any,
+    // @Request() req: any,
+    @CurrentCanteen() canteen: any,
     @Body() body: UpdateInput,
   ): Promise<canteenResponse> {
-    return this.canteenService.updateCanteenInfo(req.canteen.id, body);
+    console.log(canteen._id);
+    return this.canteenService.updateCanteenInfo(canteen._id, body);
   }
 
-  @UseGuards(CanteenGuard)
+  @UseGuards(CanteenJwtAuthGuard)
   @Put('addSchools')
   async addSchools(
-    @Request() req: any,
+    // @Request() req: any,
+    @CurrentCanteen() canteen: any,
     @Body() body: any,
   ): Promise<canteenResponse> {
-    return this.canteenService.addSchools(req.canteen.id, body.school_ids);
+    return this.canteenService.addSchools(canteen._id, body.school_ids);
   }
 
-  @UseGuards(CanteenGuard)
+  @UseGuards(CanteenJwtAuthGuard)
   @Put('removeSchool')
   async removeSchools(
-    @Request() req: any,
+    // @Request() req: any,
+    @CurrentCanteen() canteen: any,
     @Body() body: any,
   ): Promise<canteenResponse> {
-    return this.canteenService.removeSchools(req.canteen.id, body.school_ids);
+    return this.canteenService.removeSchools(canteen._id, body.school_ids);
   }
 
-  @UseGuards(CanteenGuard)
+  @UseGuards(CanteenJwtAuthGuard)
   @Delete('remove')
   async removeCanteen(@Request() req: any): Promise<Boolean> {
     return this.canteenService.deleteCanteen(req.canteen.id);
