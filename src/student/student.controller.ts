@@ -11,6 +11,7 @@ import {
 import { StudentService } from './student.service';
 import { JwtAuthGuard } from './jwt-auth-guard';
 import { CreateStudentDto } from '../dto/student/create-student-dto';
+import { CurrentStudent } from './current-student.decorator';
 
 @Controller('students')
 export class StudentController {
@@ -36,8 +37,12 @@ export class StudentController {
 
   @UseGuards(JwtAuthGuard)
   @Put(':id')
-  update(@Param('id') id: string, @Body() body) {
-    return this.studentService.updateStudent(id, body);
+  update(
+    @Param('id') id: string,
+    @Body() body,
+    @CurrentStudent() student: { userId: string; email: string },
+  ) {
+    return this.studentService.updateStudent(id, body, student);
   }
 
   @UseGuards(JwtAuthGuard)

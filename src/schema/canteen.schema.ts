@@ -134,6 +134,8 @@ export class Canteen extends Document {
     trim: true,
   })
   canteen_name: string;
+  @Field(() => ID)
+  declare _id: string;
 
   @Field()
   @Prop({

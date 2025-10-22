@@ -37,6 +37,7 @@ type Student {
   email: String!
   balance: Float
   enrollment: String!
+  phone_number: String
 }
 
 type OrderDTO {
@@ -58,8 +59,14 @@ type OrderDTO {
 
 type OrderResponse {
   message: String!
-  data: [OrderDTO!]!
+  total: Float!
+  data: [OrderDTO!]
   error: String
+}
+
+type LoginResponse {
+  access_token: String!
+  student: Student!
 }
 
 type Address {
@@ -87,6 +94,7 @@ type Canteen {
   trustee_id: ID
   school_ids: [ID!]
   canteen_name: String!
+  _id: ID!
   email: String!
   password: String!
   location: Address!
@@ -100,7 +108,7 @@ type Canteen {
 }
 
 type CanteenLoginResponse {
-  data: Canteen!
+  data: Canteen
   token: String!
 }
 
@@ -128,31 +136,46 @@ type Menu {
   categories: [MenuCategory!]!
 }
 
-type LoginResponse {
-  access_token: String!
-  student: Student!
+type PaginationInfo {
+  currentPage: Int!
+  pageSize: Int!
+  totalPages: Int!
+  totalItems: Int!
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+type PaginatedMenuResponse {
+  menus: [Menu!]!
+  pagination: PaginationInfo!
 }
 
 type Query {
   sayHello: String!
-  orderDetails(id: String!): Order!
-  ordersByStudent(filters: Filters!): [Order!]!
   orderForCanteen(filters: Filters!): OrderResponse!
-  getCanteensBySchoolId: Canteen!
+  ordersByStudent(filters: Filters!): [Order!]!
+  orderDetails(id: String!): Order!
+  CanteensBySchoolId: [Canteen!]!
+  getCanteenByIdForCanteens: Canteen!
   getCanteenById: Canteen!
-  menuByCanteen(canteenId: ID!): [Menu!]!
+  menuByCanteen(page: Int = 1, limit: Int = 10, canteenId: ID!): PaginatedMenuResponse!
+  menuBySchoolIdForCanteen(page: Int = 1, limit: Int = 10, schoolId: String!): PaginatedMenuResponse!
 }
 
 input Filters {
   page: Int
   limit: Int
   search: String
+  searchField: String
+  searchValue: String
   sort: String
   sortOrder: String
 }
 
 type Mutation {
   updateOrderStatus(id: String!, status: String!): Order!
+  createOrder(body: OrderInput!): Order!
+  studentLogin(loginData: LoginStudentInput!): LoginResponse!
   loginCanteen(body: CanteenLoginInput!): CanteenLoginResponse!
   createMenu(input: CreateMenuInput!): Menu!
   updateMenu(input: UpdateMenuInput!): Menu!
@@ -164,7 +187,26 @@ type Mutation {
   removeSchoolFromMenu(menuId: ID!, schoolId: ID!): Menu!
   updateItemQuantity(menuId: ID!, categoryName: String!, itemId: ID!, newQuantity: Int!): Menu!
   updateItemInCategory(menuId: ID!, categoryName: String!, itemId: ID!, updateData: UpdateMenuItemInput!): Menu!
-  studentLogin(loginData: LoginStudentInput!): LoginResponse!
+}
+
+input OrderInput {
+  canteen_id: ID!
+  net_amount: Float!
+  discount: Float
+  order_items: [OrderItemInput!]!
+  school_id: ID!
+  student_id: ID!
+}
+
+input OrderItemInput {
+  name: String!
+  quantity: Int!
+  price: Float!
+}
+
+input LoginStudentInput {
+  email: String!
+  password: String!
 }
 
 input CanteenLoginInput {
@@ -173,7 +215,6 @@ input CanteenLoginInput {
 }
 
 input CreateMenuInput {
-  canteenId: ID!
   trusteeId: ID!
   schoolIds: [ID!]!
   categories: [MenuCategoryInput!]!
@@ -195,7 +236,6 @@ input MenuItemInput {
 }
 
 input UpdateMenuInput {
-  canteenId: ID
   trusteeId: ID
   schoolIds: [ID!]
   categories: [MenuCategoryInput!]
@@ -210,9 +250,4 @@ input UpdateMenuItemInput {
   description: String
   imageUrl: String
   isVegetarian: Boolean
-}
-
-input LoginStudentInput {
-  email: String!
-  password: String!
 }

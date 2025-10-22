@@ -4,18 +4,21 @@ import {
   IsEmail,
   IsNotEmpty,
   IsString,
-  MaxLength,
   MinLength,
+  MaxLength,
 } from 'class-validator';
-
+import { Trim } from 'class-sanitizer';
+// mohit added trim here
 @InputType()
 export class CanteenInput {
   @Field()
+  @Trim()
   @IsNotEmpty()
   @IsString()
   canteen_name: string;
 
   @Field()
+  @Trim()
   @IsNotEmpty()
   @IsString()
   @IsEmail()
@@ -37,6 +40,7 @@ export class CanteenInput {
   isOpen: boolean;
 
   @Field({ nullable: true })
+  @Trim()
   @IsString()
   pg_key: string;
 }

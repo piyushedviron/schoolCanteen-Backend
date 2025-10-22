@@ -13,6 +13,9 @@ import { Canteen, CanteenSchema } from 'src/schema/canteen.schema';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { CanteenLoginResponse } from 'src/dto/canteen/loginResponse.dto';
+// mohit added imports
+import { CanteenLoginInput } from 'src/dto/canteen/canteenLoginInput.dto';
+import { CanteenOutput } from 'src/dto/canteen/canteenOutput.dto';
 
 export interface canteenResponse {
   message: string;
@@ -91,10 +94,14 @@ export class CanteenService {
   }
 
   // assuming for login will get email and password
-  async loginCanteen(loginData: loginData): Promise<CanteenLoginResponse> {
+  async loginCanteen(
+    loginData: CanteenLoginInput,
+  ): Promise<CanteenLoginResponse> {
     try {
       const canteen = await this.canteenModel.findOne(
-        { email: loginData.email },
+        {
+          email: loginData.email,
+        },
         {
           _id: 1,
           canteen_name: 1,
@@ -139,26 +146,7 @@ export class CanteenService {
     }
   }
 
-  async validateCanteen(token: string): Promise<any | null> {
-    try {
-      const decodedPayload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_CANTEEN_SECRET,
-      });
-
-      const canteen = await this.canteenModel.findById(decodedPayload.id);
-
-      if (!canteen) {
-        throw new NotFoundException('Canteen not found');
-      }
-      return canteen;
-    } catch (error) {
-      console.log(error.message);
-
-      return null;
-    }
-  }
-
-  async getCanteensBySchoolId(schoolId: string): Promise<canteenResponse> {
+  async getCanteensBySchoolId(schoolId: string): Promise<Canteen[] | null> {
     try {
       const canteens = await this.canteenModel.find(
         { school_ids: schoolId },
@@ -172,47 +160,39 @@ export class CanteenService {
           location: 1,
         },
       );
+      console.log(schoolId);
 
       if (!canteens || canteens.length === 0) {
-        return {
-          message: 'No canteen found for this school',
-          data: [],
-          error: null,
-        };
+        return [];
       }
-      return {
-        message: 'Canteens fetched successfully',
-        data: canteens, // name ,email,schoolids,number,bankdetails,address
-        error: null,
-      };
+      return canteens;
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
-  async getCanteenById(id: string): Promise<canteenResponse> {
+  async getCanteenById(id: string): Promise<CanteenOutput> {
     try {
       const objectId = new Types.ObjectId(id);
-      const canteen = await this.canteenModel.findById(objectId, {
-        _id: 1,
-        canteen_name: 1,
-        email: 1,
-        school_ids: 1,
-        phone_number: 1,
-        bank_details: 1,
-        location: 1,
-        // cashfree_cred: 1,
-      });
+      const canteen = await this.canteenModel.findById(
+        objectId,
+        //   {
+        //   _id: 1,
+        //   canteen_name: 1,
+        //   email: 1,
+        //   school_ids: 1,
+        //   phone_number: 1,
+        //   bank_details: 1,
+        //   location: 1,
+        //   // cashfree_cred: 1,
+        // }
+      );
 
       if (!canteen) {
         throw new NotFoundException(`Canteen with id ${id} not found`);
       }
-
-      return {
-        message: 'Successfully fetched Canteen',
-        data: canteen,
-        error: null,
-      };
+      console.log(canteen, id);
+      return canteen;
     } catch (error) {
       console.log(error.message);
       throw new BadRequestException(error.message);

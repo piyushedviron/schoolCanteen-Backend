@@ -47,10 +47,10 @@ export class MenuService {
   }
 
   /** Create a menu */
-  async createMenu(data: CreateMenuInput): Promise<Menu> {
+  async createMenu(data: CreateMenuInput, canteenId: string): Promise<Menu> {
     try {
       const menu = new this.menuModel({
-        canteenId: new Types.ObjectId(data.canteenId),
+        canteenId: new Types.ObjectId(canteenId),
         trusteeId: new Types.ObjectId(data.trusteeId),
         schoolIds: data.schoolIds.map((id) => new Types.ObjectId(id)),
         categories: data.categories.map((cat) => ({
@@ -67,14 +67,55 @@ export class MenuService {
     }
   }
 
-  /** Get all menus by canteen */
-  async getMenuByCanteen(canteenId: string): Promise<Menu[]> {
-    console.log("🚀 ~ MenuService ~ getMenuByCanteen ~ canteenId:", canteenId)
+  /** Get all menus by canteen with pagination */
+  async getMenuByCanteen(
+    canteenId: string,
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<{
+    menus: Menu[];
+    pagination: {
+      currentPage: number;
+      pageSize: number;
+      totalPages: number;
+      totalItems: number;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+    };
+  }> {
     try {
-      const menus = await this.menuModel.find({
+      // Validate pagination parameters
+      console.log(canteenId);
+      const currentPage = Math.max(1, page);
+      const pageSize = Math.max(1, Math.min(100, limit)); // Max 100 items per page
+
+      // Get total count
+      const totalItems = await this.menuModel.countDocuments({
         canteenId: new Types.ObjectId(canteenId),
       });
-      return menus;
+
+      // Calculate pagination metadata
+      const totalPages = Math.ceil(totalItems / pageSize);
+      const skip = (currentPage - 1) * pageSize;
+
+      // Fetch paginated menus
+      const menus = await this.menuModel
+        .find({ canteenId: new Types.ObjectId(canteenId) })
+        .skip(skip)
+        .limit(pageSize)
+        .sort({ createdAt: -1 }); 
+
+      return {
+        menus,
+        pagination: {
+          currentPage,
+          pageSize,
+          totalPages,
+          totalItems,
+          hasNextPage: currentPage < totalPages,
+          hasPreviousPage: currentPage > 1,
+        },
+      };
     } catch (error) {
       throw new InternalServerErrorException(
         `Failed to get menus: ${error.message}`,
@@ -82,11 +123,59 @@ export class MenuService {
     }
   }
 
+
+async getMenuByCanteenAndSchool(
+  canteenId: string,
+  schoolId: string,
+  page: number,
+  limit: number,
+) {
+  const skip = (page - 1) * limit;
+
+  // Convert string IDs to ObjectId
+  const canteenObjectId = new Types.ObjectId(canteenId);
+  const schoolObjectId = new Types.ObjectId(schoolId);
+
+  const filter = {
+    canteenId: canteenObjectId,
+    schoolIds: { $in: [schoolObjectId] },
+  };
+
+  const totalItems = await this.menuModel.countDocuments(filter);
+  const totalPages = Math.ceil(totalItems / limit);
+
+  const menus = await this.menuModel
+    .find(filter)
+    .skip(skip)
+    .limit(limit)
+    .exec();
+
+  return {
+    menus,
+    pagination: {
+      currentPage: page,
+      pageSize: limit,
+      totalPages,
+      totalItems,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  };
+}
+
   /** Update menu-level info */
-  async updateMenu(data: UpdateMenuInput): Promise<Menu> {
+  async updateMenu(data: UpdateMenuInput, canteenId: string): Promise<Menu> {
     try {
       const menu = await this.menuModel.findById(data.id);
       if (!menu) throw new NotFoundException('Menu not found');
+      console.log(menu.canteenId, canteenId);
+
+      // Verify the menu belongs to the authenticated canteen
+      if (menu.canteenId.toString() !== canteenId.toString()) {
+        throw new BadRequestException(
+          'You do not have permission to update this menu',
+        );
+      }
 
       if (data.schoolIds?.length) {
         const newIds = data.schoolIds.map((id) => new Types.ObjectId(id));
@@ -99,11 +188,14 @@ export class MenuService {
       }
 
       if (data.trusteeId) menu.trusteeId = new Types.ObjectId(data.trusteeId);
-      if (data.canteenId) menu.canteenId = new Types.ObjectId(data.canteenId);
 
       return await menu.save();
     } catch (error) {
-      if (error instanceof NotFoundException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      )
+        throw error;
       throw new InternalServerErrorException(
         `Failed to update menu: ${error.message}`,
       );
@@ -188,9 +280,10 @@ export class MenuService {
       );
       if (!category) throw new NotFoundException('Category not found');
       itemName = itemName.toLowerCase();
-      category.items = category.items.filter((i) => i.name.toLowerCase() !== itemName);
+      category.items = category.items.filter(
+        (i) => i.name.toLowerCase() !== itemName,
+      );
 
-      
       return await menu.save();
     } catch (error) {
       if (error instanceof NotFoundException) throw error;

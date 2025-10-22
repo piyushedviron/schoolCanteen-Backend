@@ -1,5 +1,4 @@
 import { ObjectType, Field } from '@nestjs/graphql';
-// import { Order } from 'src/schema/orders.schema';
 import { OrderItem } from 'src/schema/orders.schema';
 import { Student } from 'src/schema/students.schema';
 
@@ -53,7 +52,10 @@ export class OrderResponse {
   @Field(() => String)
   message: string;
 
-  @Field(() => [OrderDTO])
+  @Field(() => Number)
+  total: string;
+
+  @Field(() => [OrderDTO], { nullable: true })
   data?: OrderDTO[] | null;
 
   @Field(() => String, { nullable: true })

@@ -35,6 +35,10 @@ export class Student extends Document {
   @Prop({ required: true })
   @Field()
   declare enrollment: string;
+
+  @Prop()
+  @Field({ nullable: true })
+  declare phone_number?: string;
 }
 
 export const StudentSchema = SchemaFactory.createForClass(Student);

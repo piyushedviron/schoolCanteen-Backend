@@ -77,3 +77,34 @@ export class Menu extends Document {
 }
 
 export const MenuSchema = SchemaFactory.createForClass(Menu);
+
+// Pagination types
+@ObjectType()
+export class PaginationInfo {
+  @Field(() => Int)
+  currentPage: number;
+
+  @Field(() => Int)
+  pageSize: number;
+
+  @Field(() => Int)
+  totalPages: number;
+
+  @Field(() => Int)
+  totalItems: number;
+
+  @Field(() => Boolean)
+  hasNextPage: boolean;
+
+  @Field(() => Boolean)
+  hasPreviousPage: boolean;
+}
+
+@ObjectType()
+export class PaginatedMenuResponse {
+  @Field(() => [Menu])
+  menus: Menu[];
+
+  @Field(() => PaginationInfo)
+  pagination: PaginationInfo;
+}

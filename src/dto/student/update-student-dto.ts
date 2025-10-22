@@ -1,10 +1,5 @@
-import { InputType, Field } from '@nestjs/graphql';
+import { InputType, PartialType } from '@nestjs/graphql';
+import { CreateStudentDto } from './create-student-dto';
 
 @InputType()
-export class LoginStudentInput {
-  @Field()
-  email: string;
-
-  @Field()
-  password: string;
-}
+export class UpdateStudentDto extends PartialType(CreateStudentDto) {}

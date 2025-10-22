@@ -62,6 +62,7 @@ export class Order extends Document {
   @Field(() => Float, { nullable: true })
   @Prop({
     type: Number,
+    // mohit commented default value of discount
     default: 0,
   })
   discount: number;

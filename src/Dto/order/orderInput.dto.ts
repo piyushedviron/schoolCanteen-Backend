@@ -1,4 +1,4 @@
-import { Field, Float, ID, InputType } from '@nestjs/graphql';
+import { Field, Float, ID, Int, InputType } from '@nestjs/graphql';
 import {
   IsNegative,
   IsNotEmpty,
@@ -14,7 +14,7 @@ export class OrderItemInput {
   @IsString()
   name: string;
 
-  @Field()
+  @Field(() => Int)
   @IsNotEmpty()
   @IsNumber()
   @IsPositive()
@@ -48,7 +48,7 @@ export class OrderInput {
   @Field(() => [OrderItemInput])
   @IsNotEmpty()
   order_items: OrderItemInput[];
-
+  // mohit commented  school and student id
   @Field(() => ID)
   @IsNotEmpty()
   @IsString()

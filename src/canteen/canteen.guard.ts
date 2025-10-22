@@ -30,7 +30,7 @@ export class CanteenGuard implements CanActivate {
 
       const validateToken = async (token: string): Promise<any | null> => {
         try {
-          return await this.canteenService.validateCanteen(token);
+          // return await this.canteenService.validateCanteen(token);
         } catch (error) {
           return null;
         }

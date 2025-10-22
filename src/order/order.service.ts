@@ -9,6 +9,7 @@ import { Model } from 'mongoose';
 import { OrderResponse } from 'src/dto/order/orderResponse.dto';
 import { Order, ORDER_STATUS } from 'src/schema/orders.schema';
 import { Types } from 'mongoose';
+import { Student } from 'src/schema/students.schema';
 
 @Injectable()
 export class OrderService {
@@ -25,9 +26,7 @@ export class OrderService {
     try {
       const { canteen_id, net_amount, order_items } = body;
       const order = await this.orderModel.create({
-        canteen_id,
-        net_amount,
-        order_items,
+        ...body,
         school_id: schoolId,
         student_id: studentId,
       });
@@ -41,7 +40,6 @@ export class OrderService {
       throw new BadRequestException(error.message);
     }
   }
-
   async ordersForCanteen(
     canteenId: string,
     filters: any,
@@ -51,16 +49,22 @@ export class OrderService {
       const {
         limit = 10,
         page = 1,
-        search = '',
+        searchField = '',
+        searchValue = '',
         sort = 'createdAt',
-        sortOrder = 'asc',
+        sortOrder = 'desc',
       } = filters;
-      //search by studentName,studentId, transactionId:collectId
+
       const skip = (page - 1) * limit;
-      const orders = await this.orderModel.aggregate([
-        { $match: { canteen_id: objId } },
-        { $skip: skip },
-        { $limit: limit },
+
+      // 🔹 Step 1: Build the base match for the canteen
+      const matchStage: any = {
+        canteen_id: objId,
+      };
+
+      // 🔹 Step 2: Define aggregation pipeline
+      const pipeline: any[] = [
+        { $match: matchStage },
         {
           $lookup: {
             from: 'students',
@@ -70,19 +74,79 @@ export class OrderService {
           },
         },
         { $unwind: { path: '$student', preserveNullAndEmptyArrays: true } },
-      ]);
+      ];
 
-      if (!orders || orders.length === 0) {
-        return {
-          message: 'No data found',
-          data: null,
-          error: null,
-        };
+      // 🔹 Step 3: Add search filter (search by student fields)
+      // if (search && search.trim() !== '') {
+      // const regex = new RegExp(search, 'i');
+
+      // pipeline.push({
+      //   $match: {
+      //     $or: [
+      //       { 'student.name': regex },
+      //       { 'student.enrollment': regex },
+      //       { 'student.email': regex },
+      //       { canteen_id: regex },
+      //       { school_id: regex },
+      //       { order_status: regex },
+      //       { payment_status: regex },
+      //       { 'order_items.name': regex },
+      //       { net_amount: { $regex: search, $options: 'i' } },
+      //       { discount: { $regex: search, $options: 'i' } },
+      //     ],
+      //   },
+      // });
+      // }
+
+      if (searchValue && searchValue.trim() !== '') {
+        if (searchField) {
+          const regex = new RegExp(searchValue, 'i'); // Case-insensitive search
+          pipeline.push({
+            $match: {
+              [searchField]: { $regex: regex },
+            },
+          });
+        } else {
+          const regex = new RegExp(searchValue, 'i');
+
+          pipeline.push({
+            $match: {
+              $or: [
+                { 'student.name': regex },
+                { 'student.enrollment': regex },
+                { 'student.email': regex },
+                { canteen_id: regex },
+                { school_id: regex },
+                { order_status: regex },
+                { payment_status: regex },
+                { 'order_items.name': regex },
+                { net_amount: { $regex: searchValue, $options: 'i' } },
+                { discount: { $regex: searchValue, $options: 'i' } },
+              ],
+            },
+          });
+        }
       }
+
+      // 🔹 Step 4: Count total results (for pagination)
+      const countPipeline = [...pipeline, { $count: 'total' }];
+      const totalResult = await this.orderModel.aggregate(countPipeline);
+      const total = totalResult[0]?.total || 0;
+
+      // 🔹 Step 5: Add sorting and pagination
+      pipeline.push(
+        { $sort: { [sort]: sortOrder === 'asc' ? 1 : -1 } },
+        { $skip: skip },
+        { $limit: limit },
+      );
+
+      // 🔹 Step 6: Execute final query
+      const orders = await this.orderModel.aggregate(pipeline);
 
       return {
         message: 'Orders fetched successfully',
         data: orders,
+        total,
         error: null,
       };
     } catch (error) {
